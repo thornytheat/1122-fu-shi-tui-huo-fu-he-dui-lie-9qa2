@@ -10,6 +10,9 @@ from . import desk_quota, inspection_score, parcel_scan, return_replay, return_s
 DEFAULT_CAPACITY = 9
 CLOSE = 140
 MODEL_CUTOFF = 102
+OVERTIME_SEAT_COST_CENTS = 250
+OVERTIME_BUDGET_CENTS = 750
+OVERTIME_LEVELS = (0, 1, 2, 3)
 
 
 def load_counter_statement():
@@ -93,6 +96,13 @@ def run(capacity: int | None = None) -> dict:
             'refund_register': shop_identity.reconcile_refund_register(source['requests'], linked['records'], desk['records'], scans['records']),
             'rolling_validation': inspection_score.validate_availability(source['learned'], with_labels_before=MODEL_CUTOFF),
             'staffing_frontier': desk_quota.compare_desk_plans(requests),
+            'overtime_trial': desk_quota.plan_overtime(
+                requests,
+                base_capacity=capacity if capacity is not None else DEFAULT_CAPACITY,
+                seat_cost=OVERTIME_SEAT_COST_CENTS,
+                budget=OVERTIME_BUDGET_CENTS,
+                overtime_levels=OVERTIME_LEVELS,
+            ),
             'location_review': return_replay.reconcile_counter_locations(source['settled'],as_of=CLOSE),
         },
         'metrics': {'退货申请': len(rows), '可放行': states['放行推荐'], '本轮复核': states['已派复核'],

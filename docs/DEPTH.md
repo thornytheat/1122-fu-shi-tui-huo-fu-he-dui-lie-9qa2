@@ -10,7 +10,7 @@
 | M2 | 换店去重 | ReturnIdentity处理证据 | `src/returnscope/shop_identity/contracts.py` `src/returnscope/shop_identity/algorithm.py` `src/returnscope/shop_identity/service.py` `src/returnscope/shop_identity/refund_register.py` | `tests/test_shop_identity.py` `tests/test_refund_register.py` |
 | M3 | 退货特征 | ExpectedPackage处理证据 | `src/returnscope/return_signals/contracts.py` `src/returnscope/return_signals/algorithm.py` `src/returnscope/return_signals/service.py` | `tests/test_return_signals.py` |
 | M4 | 验包评分 | RiskVector处理证据 | `src/returnscope/inspection_score/contracts.py` `src/returnscope/inspection_score/algorithm.py` `src/returnscope/inspection_score/service.py` `src/returnscope/inspection_score/rolling_validation.py` | `tests/test_inspection_score.py` `tests/test_rolling_validation.py` |
-| M5 | 复核配额 | ReviewCandidate处理证据 | `src/returnscope/desk_quota/contracts.py` `src/returnscope/desk_quota/algorithm.py` `src/returnscope/desk_quota/service.py` `src/returnscope/desk_quota/staffing_frontier.py` | `tests/test_desk_quota.py` `tests/test_staffing_frontier.py` |
+| M5 | 复核配额 | ReviewCandidate处理证据 | `src/returnscope/desk_quota/contracts.py` `src/returnscope/desk_quota/algorithm.py` `src/returnscope/desk_quota/service.py` `src/returnscope/desk_quota/staffing_frontier.py` `src/returnscope/desk_quota/overtime_plan.py` `src/returnscope/desk_quota/overtime_service.py` | `tests/test_desk_quota.py` `tests/test_staffing_frontier.py` `tests/test_overtime_plan.py` |
 | M6 | 退货复盘 | RefundEvidence处理证据 | `src/returnscope/return_replay/contracts.py` `src/returnscope/return_replay/algorithm.py` `src/returnscope/return_replay/service.py` `src/returnscope/return_replay/store_risk_ledger.py` | `tests/test_return_replay.py` `tests/test_store_risk_ledger.py` |
 
 ## 边界登记
@@ -28,3 +28,7 @@
 | TRAP-44 | 异常包裹超出历史特征轮廓时转验包 | `src/returnscope/inspection_score/algorithm.py` | `tests/test_inspection_score.py::test_unfamiliar_weight_profile_does_not_auto_release` |
 | TRAP-53 | 异常包裹与正常包裹拼批不影响正常样本概率 | `src/returnscope/inspection_score/algorithm.py` | `tests/test_inspection_score.py::test_batch_composition_cannot_change_score` |
 | TRAP-54 | 变更训练轮次使拟合指纹失效 | `src/returnscope/inspection_score/algorithm.py` | `tests/test_inspection_score.py::test_history_and_hyperparameters_change_version` |
+| TRAP-61 | 容量或门店上限不足仍排队的包裹不产生预计少赔，只有实际派中件计入 | `src/returnscope/desk_quota/overtime_plan.py` | `tests/test_overtime_plan.py::test_queued_parcels_do_not_count_as_avoided_refund` |
+| TRAP-62 | 预算内无法验完评分范围外强制人工件时整班转人工排班且不占预算 | `src/returnscope/desk_quota/overtime_plan.py` | `tests/test_overtime_plan.py::test_manual_roster_when_out_of_scope_parcels_cannot_all_be_verified` |
+| TRAP-63 | 净减损按避免退款扣除加班费比较，零加班档同场竞争，平手取更少加班席 | `src/returnscope/desk_quota/overtime_plan.py` | `tests/test_overtime_plan.py::test_tier_with_highest_net_saving_after_fee_is_chosen` |
+| TRAP-64 | 同一班次重跑复用预算占用指纹，不重复扣减，参数变更才替换占用 | `src/returnscope/desk_quota/overtime_service.py` | `tests/test_overtime_plan.py::test_rerun_same_shift_does_not_double_occupy_budget` |
